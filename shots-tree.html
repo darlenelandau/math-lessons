@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дерево выстрелов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+:root { color-scheme: light; --bg:#122826; --ink:#f6f9f8; --muted:#b9c9c6; --line:#46635f; --paper:#183330; }
+* { box-sizing: border-box; }
+html { background: #0f2422; }
+body { margin: 0; padding: 24px 16px 60px; color: var(--ink); min-height: 100vh; background-color: #122826;
+  background-image: radial-gradient(ellipse at 50% 40%, transparent 35%, rgba(0,0,0,.45) 100%), url("chalk-formulas.svg");
+  background-size: 100% 100%, 1200px 820px; background-repeat: no-repeat, repeat; background-attachment: fixed;
+  font: 16px/1.55 "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1.2; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab { font: 600 .92rem "Golos Text", sans-serif; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); cursor: pointer; }
+.tab:hover, .tab:focus-visible { border-color: var(--ink); outline: none; }
+.tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #122826; }
+.sheet { --bg:#f1f3f1; --paper:#f8f9f7; --grid:#e1e6e4; --ink:#141c1a; --muted:#545e5b; --line:#d6dcd9; --faint:#bfc7c4;
+  --accent:#134a40; --accent-soft:#dcebe6; --hit:#1d7650; --hit-soft:#dcefe5; --miss:#b13a22; --miss-soft:#f8dfd7; --gold:#9a6a08;
+  color: var(--ink); background: var(--paper); border-radius: 18px; padding: clamp(16px, 3vw, 26px);
+  box-shadow: 0 2px 0 rgba(255,255,255,.6) inset, 0 26px 64px rgba(0,0,0,.5), 0 4px 14px rgba(0,0,0,.3);
+  display: flex; flex-direction: column; gap: 14px; }
+.sheet p { margin: 0; }
+.theory { border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; padding: 12px 16px; }
+.theory p + p { margin-top: 6px; }
+.fx { font-family: "Times New Roman", Times, serif; font-size: 1.15em; white-space: nowrap; }
+sup { font-size: .68em; vertical-align: .6em; line-height: 0; }
+.hit { color: var(--hit); font-weight: 600; } .miss { color: var(--miss); font-weight: 600; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+svg.tree { max-width: 640px; }
+svg.tree { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+table.t { border-collapse: collapse; width: 100%; font-size: .95rem; background: #fff; }
+table.t th, table.t td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; }
+table.t th { background: var(--accent-soft); font-weight: 600; }
+table.t tr.new td { background: #fff7dc; }
+table.t tr.good td { background: var(--hit-soft); }
+.meter { position: relative; height: 26px; background: var(--grid); border-radius: 7px; overflow: visible; margin: 18px 0 6px; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--hit); border-radius: 7px; transition: width .35s; }
+.meter b { position: absolute; top: -18px; bottom: -4px; width: 0; border-left: 2px dashed var(--miss); }
+.meter b span { position: absolute; top: -4px; right: 4px; font: 600 .8rem "Golos Text"; color: var(--miss); white-space: nowrap; }
+.meter em { position: absolute; right: 8px; top: 3px; font: 600 .85rem "Golos Text"; font-style: normal; color: var(--ink); }
+.say { border-radius: 10px; padding: 12px 16px; background: #fff; border: 1px solid var(--line); }
+.say.key { border-left: 4px solid var(--gold); background: #fff9e8; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.go { font: 600 1rem "Golos Text", sans-serif; padding: 10px 20px; border: 0; border-radius: 9px; background: var(--accent); color: #fff; cursor: pointer; }
+.go[disabled] { background: var(--faint); cursor: default; }
+.go.ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+.opt { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; font: 500 .95rem "Golos Text", sans-serif; }
+.opt[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+input.ans { width: 150px; font: 600 1.15rem "Golos Text", sans-serif; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+.chk { border-radius: 8px; padding: 10px 14px; }
+.chk.ok { background: var(--hit-soft); border-left: 3px solid var(--hit); }
+.chk.no { background: var(--miss-soft); border-left: 3px solid var(--miss); }
+.muted { color: var(--muted); font-size: .92rem; }
+.q { font-size: 1.08rem; }
+.score { font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <h1>Дерево выстрелов</h1>
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </header>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+/* LOGIC-START */
+function r10(x) { return Math.round(x * 1e10) / 1e10; }
+function fmt(x) { return String(r10(x)).replace('.', ','); }
+function pw(b, k) { return k === 1 ? fmt(b) : fmt(b) + '<sup>' + k + '</sup>'; }
+// «попал ровно k-м»: k−1 промахов, потом попадание
+function exactK(p, k) { return Math.pow(1 - p, k - 1) * p; }
+function upToK(p, k) { var s = 0; for (var i = 1; i <= k; i++) s += exactK(p, i); return s; }
+function chainTxt(p, k) {               // запись «0,6·0,6·0,4» или «0,6⁴·0,4»
+  var q = r10(1 - p);
+  if (k === 1) return fmt(p);
+  if (k <= 3) { var a = []; for (var i = 1; i < k; i++) a.push(fmt(q)); a.push(fmt(p)); return a.join('·'); }
+  return pw(q, k - 1) + '·' + fmt(p);
+}
+function minShots(p, target) { var q = 1 - p, n = 1; while (1 - Math.pow(q, n) < target - 1e-12) n++; return n; }
+function parseAns(s) { s = (s || '').trim().replace(',', '.').replace(/\s+/g, ''); return s === '' ? NaN : Number(s); }
+/* LOGIC-END */
+
+var TABS = ['1. Растим дерево', '2. Короткий путь', '3. Сам'];
+var cur = 0;
+try { var t0 = Number(localStorage.getItem('shots-tree-tab')); if (t0 >= 0 && t0 < 3) cur = t0; } catch (e) {}
+var sheet = document.getElementById('sheet');
+
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = TABS.map(function (t, i) {
+    return '<button class="tab" role="tab" aria-selected="' + (i === cur) + '" data-i="' + i + '">' + t + '</button>';
+  }).join('');
+  document.querySelectorAll('.tab').forEach(function (b) {
+    b.onclick = function () { cur = +b.dataset.i; try { localStorage.setItem('shots-tree-tab', cur); } catch (e) {} renderTabs(); show(); };
+  });
+}
+function show() { [tabTree, tabShort, tabSelf][cur](); }
+
+/* ---------- рисунок дерева ---------- */
+function treeSVG(p, n, showAllMiss) {
+  var q = r10(1 - p), H = 70, top = 44, W = 520;
+  var h = top + n * H + (showAllMiss ? 56 : 30);
+  var s = '<svg class="tree" viewBox="0 0 ' + W + ' ' + h + '" role="img" aria-label="Дерево выстрелов">';
+  s += '<text x="60" y="16" text-anchor="middle" font-size="13" fill="#545e5b">старт</text>';
+  for (var k = 1; k <= n; k++) {
+    var y = top + (k - 1) * H, yn = y + H, last = k === n;
+    var isNew = last && n > 1;
+    // узел «k-й выстрел»
+    s += '<circle cx="60" cy="' + y + '" r="16" fill="' + (isNew ? '#fff3c4' : '#dcebe6') + '" stroke="#134a40" stroke-width="1.5"/>';
+    s += '<text x="60" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#134a40">' + k + '</text>';
+    // ветка «попал»
+    s += '<line x1="76" y1="' + y + '" x2="250" y2="' + y + '" stroke="#1d7650" stroke-width="2.5"/>';
+    s += '<text x="160" y="' + (y - 7) + '" text-anchor="middle" font-size="13" fill="#1d7650">попал ' + fmt(p) + '</text>';
+    s += '<rect x="250" y="' + (y - 17) + '" width="262" height="34" rx="8" fill="#dcefe5" stroke="#1d7650"/>';
+    s += '<text x="262" y="' + (y + 5) + '" font-size="13.5" fill="#141c1a">попал ' + k + '-м: ' + chainTxt(p, k).replace(/<sup>(\d+)<\/sup>/g, '<tspan baseline-shift="super" font-size="10">$1</tspan>') + ' = <tspan font-weight="700">' + fmt(exactK(p, k)) + '</tspan></text>';
+    // ветка «промах» вниз
+    s += '<line x1="60" y1="' + (y + 16) + '" x2="60" y2="' + (yn - (last ? 4 : 16)) + '" stroke="#b13a22" stroke-width="2.5"' + (last && !showAllMiss ? ' stroke-dasharray="5 4"' : '') + '/>';
+    s += '<text x="68" y="' + (y + H / 2 + 5) + '" font-size="13" fill="#b13a22">промах ' + fmt(q) + '</text>';
+  }
+  var yb = top + n * H;
+  if (showAllMiss) {
+    s += '<rect x="14" y="' + (yb - 4) + '" width="300" height="34" rx="8" fill="#f8dfd7" stroke="#b13a22"/>';
+    s += '<text x="26" y="' + (yb + 18) + '" font-size="13.5" fill="#141c1a">все ' + n + ' мимо: ' + fmt(q) + (n > 1 ? '<tspan baseline-shift="super" font-size="10">' + n + '</tspan>' : '') + ' = <tspan font-weight="700">' + fmt(Math.pow(q, n)) + '</tspan></text>';
+  } else {
+    s += '<text x="60" y="' + (yb + 14) + '" text-anchor="middle" font-size="13" fill="#b13a22">дальше…</text>';
+  }
+  return s + '</svg>';
+}
+
+function meter(val, target) {
+  return '<div class="meter"><i style="width:' + Math.min(100, val * 100) + '%"></i>' +
+    '<b style="left:' + target * 100 + '%"><span>нужно ' + fmt(target) + '</span></b><em>' + fmt(val) + '</em></div>';
+}
+
+/* ---------- вкладка 1 ---------- */
+var T1 = { p: 0.4, target: 0.9, n: 1, phase: 0 };   // phase 0: растим, 1: «заметь», 2: формула
+function tabTree() {
+  var p = T1.p, q = r10(1 - p), n = T1.n, target = T1.target, need = minShots(p, target);
+  var sum = upToK(p, n), reached = sum >= target - 1e-12;
+  var h = '';
+  h += '<div class="theory"><p>Стрелок стреляет, <b>пока не попадёт</b>. При каждом выстреле он попадает с вероятностью <span class="fx">' + fmt(p) + '</span>, промахивается с вероятностью <span class="fx">' + fmt(q) + '</span>.</p>' +
+       '<p>Сколько патронов ему дать, чтобы он попал с вероятностью не меньше <span class="fx">' + fmt(target) + '</span>?</p></div>';
+  h += '<div class="row"><span class="muted">Попадание:</span>' + [0.2, 0.4, 0.5, 0.7].map(function (v) {
+    return '<button class="opt" data-p="' + v + '" aria-pressed="' + (v === p) + '">' + fmt(v) + '</button>'; }).join('') +
+    '<span class="muted" style="margin-left:8px">Нужно:</span>' + [0.8, 0.9, 0.95].map(function (v) {
+    return '<button class="opt" data-t="' + v + '" aria-pressed="' + (v === target) + '">' + fmt(v) + '</button>'; }).join('') + '</div>';
+
+  h += '<div class="grid2"><div>' + treeSVG(p, n, T1.phase >= 1) + '</div><div style="display:flex;flex-direction:column;gap:10px">';
+  // таблица
+  h += '<table class="t"><tr><th>патрон</th><th>попал ровно этим</th><th>попал за ' + (n === 1 ? '1 патрон' : 'столько патронов') + '</th>' + (T1.phase >= 1 ? '<th>все мимо</th>' : '') + '</tr>';
+  for (var k = 1; k <= n; k++) {
+    var cls = (k === n && n > 1) ? ' class="new"' : '';
+    if (k === n && reached) cls = ' class="good"';
+    h += '<tr' + cls + '><td>' + k + '</td><td><span class="fx">' + chainTxt(p, k) + '</span> = ' + fmt(exactK(p, k)) + '</td><td><b>' + fmt(upToK(p, k)) + '</b></td>' +
+      (T1.phase >= 1 ? '<td>' + fmt(Math.pow(q, k)) + '</td>' : '') + '</tr>';
+  }
+  h += '</table>' + meter(sum, target);
+
+  // пояснение текущего шага
+  if (n === 1 && T1.phase === 0) {
+    h += '<div class="say">С одним патроном всё просто: попадёт с вероятностью <b>' + fmt(p) + '</b>. Это меньше ' + fmt(target) + ', значит, одного патрона мало. Дадим второй.</div>';
+  } else if (T1.phase === 0 && !reached) {
+    h += '<div class="say">Патрон №' + n + ' понадобится, <b>только если все ' + (n - 1) + ' ' + (n - 1 === 1 ? 'предыдущий' : 'предыдущих') + ' мимо</b>. Поэтому идём по ветке: ' +
+      (n - 1 === 1 ? 'промах' : (n - 1) + (n - 1 >= 5 ? ' промахов подряд' : ' промаха подряд')) + ', потом попал: <span class="fx">' + chainTxt(p, n) + ' = ' + fmt(exactK(p, n)) + '</span>.</div>' +
+      '<div class="say key"><b>Почему складываем.</b> «Попал за ' + n + ' патрона» значит попал 1-м, <b>или</b> 2-м, <b>или</b> … ' + n + '-м. Это разные ветки дерева, вместе они не бывают (попал первым, значит, второй выстрел вообще не нужен). Поэтому вероятности веток складываем: ' + fmt(sum) + '.</div>';
+  } else if (T1.phase === 0 && reached) {
+    h += '<div class="say key">' + (n - 1) + ' патронов дают только ' + fmt(upToK(p, n - 1)) + ', это меньше ' + fmt(target) + '. А с ' + n + '-м уже ' + fmt(sum) + '. <b>Ответ: ' + n + '.</b></div>' +
+      '<div class="say">А можно было не складывать столько слагаемых? Нажмите «Дальше».</div>';
+  } else if (T1.phase === 1) {
+    h += '<div class="say">Внизу дерева осталась ещё одна ветка: <b class="miss">все ' + n + ' мимо</b>. Её вероятность <span class="fx">' + pw(q, n) + ' = ' + fmt(Math.pow(q, n)) + '</span>.</div>' +
+      '<div class="say key">Посмотрите на последнюю строку таблицы: <span class="fx">' + fmt(sum) + ' + ' + fmt(Math.pow(q, n)) + ' = 1</span>. Так в каждой строке. Других вариантов нет: стрелок либо попал каким-то из патронов, либо все мимо.</div>';
+  } else {
+    h += '<div class="say key"><b>Короткий путь.</b> Попал хотя бы раз за <i>n</i> патронов <span class="fx">= 1 − ' + fmt(q) + '<sup>n</sup></span>.</div>' +
+      '<div class="say">Нужно <span class="fx">1 − ' + fmt(q) + '<sup>n</sup> ≥ ' + fmt(target) + '</span>, то есть <span class="fx">' + fmt(q) + '<sup>n</sup> ≤ ' + fmt(r10(1 - target)) + '</span>: вероятность «все мимо» должна стать маленькой. ' +
+      'Степени ' + fmt(q) + ': ' + [1, 2, 3, 4, 5, 6, 7, 8].slice(0, need + 1).map(function (k) { return '<span class="fx">' + pw(q, k) + '</span> = ' + fmt(Math.pow(q, k)); }).join('; ') +
+      '. Первая, что не больше ' + fmt(r10(1 - target)) + ', при <i>n</i> = ' + need + '. Тот же ответ, без сложения. Это вкладка 2.</div>';
+  }
+  h += '</div></div>';
+
+  h += '<div class="row">';
+  if (T1.phase < 2) h += '<button class="go" id="next">Дальше</button>';
+  h += '<button class="go ghost" id="reset">Сначала</button></div>';
+  sheet.innerHTML = h;
+
+  var nx = document.getElementById('next');
+  if (nx) nx.onclick = function () {
+    if (T1.phase === 0 && !reached) T1.n++;
+    else T1.phase++;
+    tabTree();
+  };
+  document.getElementById('reset').onclick = function () { T1.n = 1; T1.phase = 0; tabTree(); };
+  sheet.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { T1.p = +b.dataset.p; T1.n = 1; T1.phase = 0; tabTree(); }; });
+  sheet.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { T1.target = +b.dataset.t; T1.n = 1; T1.phase = 0; tabTree(); }; });
+}
+
+/* ---------- вкладка 2 ---------- */
+var EX2 = [{ p: 0.4, t: 0.9 }, { p: 0.7, t: 0.95 }, { p: 0.2, t: 0.6 }];
+var T2 = { i: 0, step: 0 };
+function tabShort() {
+  var e = EX2[T2.i], p = e.p, q = r10(1 - p), t = e.t, need = minShots(p, t), rest = r10(1 - t);
+  var h = '<div class="theory"><p><b>Схема в три строчки.</b> «Попал хотя бы раз» противоположно «все мимо». Значит, <span class="fx">P(попал) = 1 − q<sup>n</sup></span>, где <span class="fx">q</span> это вероятность промаха.</p></div>';
+  h += '<div class="row"><span class="muted">Пример:</span>' + EX2.map(function (x, i) {
+    return '<button class="opt" data-i="' + i + '" aria-pressed="' + (i === T2.i) + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
+  h += '<p class="q">Стрелок стреляет до первого попадания, попадает с вероятностью <span class="fx">' + fmt(p) + '</span>. Какое наименьшее число патронов нужно, чтобы он попал с вероятностью не меньше <span class="fx">' + fmt(t) + '</span>?</p>';
+  var steps = [
+    'Промах: <span class="fx">q = 1 − ' + fmt(p) + ' = ' + fmt(q) + '</span>.',
+    'Условие: <span class="fx">1 − ' + fmt(q) + '<sup>n</sup> ≥ ' + fmt(t) + '</span>.',
+    'Переносим: <span class="fx">' + fmt(q) + '<sup>n</sup> ≤ ' + fmt(rest) + '</span>. «Все мимо» должно быть не больше ' + fmt(rest) + '.',
+    'Перебираем степени:<br>' + Array.from({ length: need }, function (_, i) {
+      var k = i + 1, v = Math.pow(q, k), ok = v <= rest + 1e-12;
+      return '<span class="fx">' + pw(q, k) + '</span> = ' + fmt(v) + (ok ? ' <span class="hit">≤ ' + fmt(rest) + ', хватает</span>' : ' <span class="miss">> ' + fmt(rest) + ', мало</span>');
+    }).join('<br>'),
+    '<b>Ответ: ' + need + '.</b>'
+  ];
+  h += steps.slice(0, T2.step + 1).map(function (s, i) { return '<div class="say' + (i === steps.length - 1 ? ' key' : '') + '">' + s + '</div>'; }).join('');
+  h += '<div class="row">' + (T2.step < steps.length - 1 ? '<button class="go" id="next">Дальше</button>' : '') + '<button class="go ghost" id="reset">Сначала</button></div>';
+  sheet.innerHTML = h;
+  var nx = document.getElementById('next'); if (nx) nx.onclick = function () { T2.step++; tabShort(); };
+  document.getElementById('reset').onclick = function () { T2.step = 0; tabShort(); };
+  sheet.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { T2.i = +b.dataset.i; T2.step = 0; tabShort(); }; });
+}
+
+/* ---------- вкладка 3 ---------- */
+var PS = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8], TS = [0.8, 0.9, 0.95, 0.96, 0.98, 0.99];
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function genTask() {
+  var kind = pick(['exact', 'upto', 'min', 'min']);
+  var p = pick(PS), q = r10(1 - p);
+  if (kind === 'exact') {
+    var k = pick([2, 3, 3]);
+    return { kind: kind, p: p, k: k, ans: r10(exactK(p, k)),
+      text: 'Стрелок стреляет до первого попадания, попадает с вероятностью ' + fmt(p) + '. Найдите вероятность того, что он попадёт <b>ровно ' + k + '-м</b> выстрелом.',
+      hint: 'Ветка дерева: ' + (k - 1) + ' ' + (k === 2 ? 'промах' : 'промаха') + ', потом попал: ' + chainTxt(p, k) + ' = ' + fmt(exactK(p, k)) + '.' };
+  }
+  if (kind === 'upto') {
+    var k2 = pick([2, 3]);
+    return { kind: kind, p: p, k: k2, ans: r10(upToK(p, k2)),
+      text: 'Стрелок стреляет до первого попадания, попадает с вероятностью ' + fmt(p) + '. У него ' + k2 + ' патрона. Найдите вероятность того, что он попадёт.',
+      hint: 'Сложить ветки: ' + Array.from({ length: k2 }, function (_, i) { return fmt(exactK(p, i + 1)); }).join(' + ') + ' = ' + fmt(upToK(p, k2)) + '. Или короче: 1 − ' + pw(q, k2) + ' = ' + fmt(1 - Math.pow(q, k2)) + '.' };
+  }
+  var t, n, guard = 0;
+  do { t = pick(TS); n = minShots(p, t); guard++; } while ((n < 2 || n > 7) && guard < 50);
+  if (n < 2 || n > 7) return genTask();
+  var rest = r10(1 - t);
+  return { kind: kind, p: p, t: t, ans: n,
+    text: 'Стрелок стреляет до первого попадания, попадает с вероятностью ' + fmt(p) + '. Какое <b>наименьшее число патронов</b> нужно ему дать, чтобы он попал с вероятностью не меньше ' + fmt(t) + '?',
+    hint: 'Нужно ' + fmt(q) + '<sup>n</sup> ≤ ' + fmt(rest) + '. ' + Array.from({ length: n }, function (_, i) { return pw(q, i + 1) + ' = ' + fmt(Math.pow(q, i + 1)); }).join('; ') + '. Ответ ' + n + '.' };
+}
+var T3 = { task: null, solved: 0, tried: 0, answered: false };
+function tabSelf() {
+  if (!T3.task) T3.task = genTask();
+  var x = T3.task;
+  var h = '<div class="row" style="justify-content:space-between"><span class="score">Решено верно: ' + T3.solved + ' из ' + T3.tried + '</span></div>';
+  h += '<p class="q">' + x.text + '</p>';
+  h += '<div class="row"><input class="ans" id="ans" inputmode="decimal" autocomplete="off" placeholder="ответ"><button class="go" id="check">Проверить</button><button class="go ghost" id="new">Другая задача</button></div><div id="res"></div>';
+  sheet.innerHTML = h;
+  var inp = document.getElementById('ans');
+  function check() {
+    var v = parseAns(inp.value); if (isNaN(v)) return;
+    var ok = Math.abs(v - x.ans) < 1e-9;
+    if (!T3.answered) { T3.tried++; if (ok) T3.solved++; T3.answered = true; }
+    document.getElementById('res').innerHTML = '<div class="chk ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'Верно. ' : 'Пока нет. ') + '<span class="muted">' + x.hint + '</span></div>';
+    sheet.querySelector('.score').textContent = 'Решено верно: ' + T3.solved + ' из ' + T3.tried;
+  }
+  document.getElementById('check').onclick = check;
+  inp.onkeydown = function (e) { if (e.key === 'Enter') check(); };
+  document.getElementById('new').onclick = function () { T3.task = genTask(); T3.answered = false; tabSelf(); };
+}
+
+renderTabs(); show();
+</script>
+</body>
+</html>
