@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Погрузка саней</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#f6efdf; --ink:#2b2317; --red:#c6314b; --gold:#e8b84b;
+}
+body{
+  font-family:Georgia,'Times New Roman',serif;color:#e8eefc;min-height:100vh;
+  background:linear-gradient(180deg,#071027 0%,#0b1d3a 55%,#14305c 100%);
+  overflow-x:hidden;
+}
+/* aurora */
+.aurora{position:fixed;inset:0;pointer-events:none;opacity:.5;transition:opacity 1.2s}
+.aurora.bright{opacity:1}
+.aurora span{position:absolute;top:-12%;width:16%;height:55%;border-radius:50%;
+  filter:blur(46px);transform:skewX(-14deg);animation:wave 7s ease-in-out infinite alternate}
+.aurora span:nth-child(1){left:6%;background:#1e7f5c}
+.aurora span:nth-child(2){left:22%;background:#2aa37a;animation-delay:-2s}
+.aurora span:nth-child(3){left:40%;background:#1f6e8c;animation-delay:-4s}
+.aurora span:nth-child(4){left:58%;background:#2aa37a;animation-delay:-1s}
+.aurora span:nth-child(5){left:76%;background:#1e7f5c;animation-delay:-3s}
+@keyframes wave{from{transform:skewX(-14deg) translateY(0)}to{transform:skewX(-8deg) translateY(6%)}}
+.wrap{position:relative;max-width:1180px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:1.9em;letter-spacing:.5px;text-align:center;margin-bottom:4px}
+.sub{text-align:center;color:#b8c7e8;font-style:italic;margin-bottom:20px;font-size:1.05em}
+.cols{display:flex;gap:20px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+
+/* правила */
+.note{background:var(--paper);color:var(--ink);border-radius:6px;padding:16px 18px 14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);transform:rotate(-1.2deg);max-width:415px}
+.note h2{font-size:1.05em;text-align:center;margin-bottom:2px}
+.note .hint{font-size:.86em;text-align:center;color:#6b5d41;margin-bottom:10px}
+.rules{display:flex;gap:0}
+.rule{flex:1;padding:6px 7px;border-left:1.5px solid #d8cbae;text-align:center;border-radius:4px}
+.rule:first-child{border-left:none}
+.rule .n{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;
+  background:#e4d7b8;color:#6b5d41;font-size:.8em;font-weight:bold;margin-bottom:6px}
+.rule .it{font-size:1.75em;line-height:1.45;cursor:default}
+.rule .arrow{color:#b3a278;font-size:.75em;line-height:.9}
+.rule.bad{background:#f8d7d7;outline:2.5px solid var(--red);animation:shake .4s}
+.rule.ok{background:#e2eed8;outline:2.5px solid #5d9b4f}
+.rule .mark{height:18px;font-size:.95em}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* сани */
+.sledzone{display:flex;flex-direction:column;align-items:center}
+.stack{display:flex;flex-direction:column-reverse;gap:7px;padding:10px 14px 4px}
+.slot{width:220px;height:52px;border:2px dashed rgba(232,238,252,.35);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:1.9em;
+  background:rgba(255,255,255,.04);transition:background .2s;position:relative}
+.slot.filled{border-style:solid;border-color:var(--gold);background:rgba(232,184,75,.14);cursor:pointer}
+.slot.filled:hover{background:rgba(232,184,75,.28)}
+.slot .name{font-size:.45em;font-family:Georgia,serif;color:#dbe4f7;margin-left:8px}
+.sled-svg{margin-top:-6px}
+.stack.shake{animation:shake .4s}
+
+/* шкаф */
+.shelf{background:linear-gradient(180deg,#5a2f3f,#45202f);border-radius:14px;padding:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);width:230px}
+.shelf h2{font-size:1em;text-align:center;color:#f0d9c0;margin-bottom:10px;font-weight:normal;font-style:italic}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:var(--paper);border-radius:10px;padding:8px 4px 5px;text-align:center;cursor:pointer;
+  transition:transform .12s;box-shadow:0 3px 8px rgba(0,0,0,.35);user-select:none}
+.item:hover{transform:translateY(-3px) scale(1.04)}
+.item.gone{visibility:hidden}
+.item .em{font-size:2.1em;line-height:1.1}
+.item .nm{font-size:.78em;color:#6b5d41;font-family:Georgia,serif}
+
+/* кнопки */
+.btns{display:flex;gap:14px;justify-content:center;margin-top:18px}
+button{font-family:Georgia,serif;font-size:1.05em;padding:10px 26px;border-radius:12px;border:none;
+  cursor:pointer;letter-spacing:.5px}
+#reset{background:rgba(255,255,255,.12);color:#dbe4f7}
+#reset:hover{background:rgba(255,255,255,.22)}
+#check{background:var(--red);color:#fff;font-weight:bold}
+#check:hover{background:#dd4762}
+/* финал */
+#msg{text-align:center;min-height:2.2em;margin-top:14px;font-size:1.25em;color:var(--gold);font-style:italic}
+.star{position:fixed;top:-20px;font-size:1.2em;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(260deg);opacity:.2}}
+@media (max-width:760px){.note{transform:none;max-width:98%}.slot{width:190px}}
+</style>
+</head>
+<body>
+<div class="aurora" id="aurora"><span></span><span></span><span></span><span></span><span></span></div>
+<div class="wrap">
+  <h1>Погрузка саней</h1>
+  <p class="sub">У Клауса строгий порядок: семь подарков лягут в сани стопкой, и пять его записок говорят, что должно лежать выше, а что ниже.</p>
+
+  <div class="cols">
+    <div class="note">
+      <h2>Записки Клауса</h2>
+      <p class="hint">в каждой записке: что нарисовано выше, то в санях лежит выше</p>
+      <div class="rules" id="rules"></div>
+    </div>
+
+    <div class="sledzone">
+      <div class="stack" id="stack"></div>
+      <svg class="sled-svg" width="320" height="58" viewBox="0 0 320 58">
+        <path d="M18 12 q-10 0 -10 12 q0 12 14 12 l252 0 q22 0 28 -16" fill="none" stroke="#b96a2e" stroke-width="7" stroke-linecap="round"/>
+        <rect x="36" y="2" width="226" height="12" rx="6" fill="#8a4a1f"/>
+        <line x1="60" y1="14" x2="60" y2="30" stroke="#8a4a1f" stroke-width="7"/>
+        <line x1="236" y1="14" x2="236" y2="30" stroke="#8a4a1f" stroke-width="7"/>
+      </svg>
+      <div class="btns">
+        <button id="reset" title="начать заново">⟲ заново</button>
+        <button id="check">ГОТОВО</button>
+      </div>
+      <div id="msg"></div>
+    </div>
+
+    <div class="shelf">
+      <h2>мастерская</h2>
+      <div class="items" id="items"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// LOGIC-START
+const ITEMS = [
+  {em:'🧸', nm:'мишка'},
+  {em:'🥁', nm:'барабан'},
+  {em:'🎠', nm:'лошадка'},
+  {em:'📚', nm:'книжки'},
+  {em:'🪆', nm:'матрёшка'},
+  {em:'⚽', nm:'мяч'},
+  {em:'🎺', nm:'труба'},
+];
+// порядок сверху вниз (решение): мяч, лошадка, труба, книжки, матрёшка, барабан, мишка
+// правила: индексы ITEMS, в каждой записке сверху вниз
+const RULES = [
+  [5, 6, 3, 0],
+  [2, 6, 4, 1],
+  [5, 2, 4, 0],
+  [5, 3, 4, 1],
+  [2, 3, 1, 0],
+];
+// stack[0] = дно саней ... stack[last] = верх
+function brokenRules(stack){
+  if (stack.length !== ITEMS.length) return null;
+  const height = {};           // чем больше, тем выше
+  stack.forEach((v, i) => height[v] = i);
+  const bad = [];
+  RULES.forEach((rule, ri) => {
+    let ok = true;
+    for (let i = 0; i + 1 < rule.length; i++)
+      if (height[rule[i]] <= height[rule[i+1]]) ok = false;
+    if (!ok) bad.push(ri);
+  });
+  return bad;
+}
+// LOGIC-END
+
+const N = ITEMS.length;
+let stack = [];
+
+const rulesBox = document.getElementById('rules');
+RULES.forEach((rule, ri) => {
+  const d = document.createElement('div');
+  d.className = 'rule';
+  d.id = 'rule' + ri;
+  d.innerHTML = '<span class="n">' + (ri + 1) + '</span>' +
+    rule.map(v => '<div class="it">' + ITEMS[v].em + '</div>')
+        .join('<div class="arrow">│</div>') +
+    '<div class="mark"></div>';
+  rulesBox.appendChild(d);
+});
+
+const stackBox = document.getElementById('stack');
+for (let i = 0; i < N; i++) {
+  const s = document.createElement('div');
+  s.className = 'slot'; s.dataset.i = i;
+  stackBox.appendChild(s);
+}
+const itemsBox = document.getElementById('items');
+ITEMS.forEach((it, v) => {
+  const d = document.createElement('div');
+  d.className = 'item'; d.id = 'item' + v;
+  d.innerHTML = '<div class="em">' + it.em + '</div><div class="nm">' + it.nm + '</div>';
+  d.onclick = () => { if (!stack.includes(v) && stack.length < N) { stack.push(v); render(); } };
+  itemsBox.appendChild(d);
+});
+
+const msg = document.getElementById('msg');
+function render(){
+  document.querySelectorAll('.slot').forEach(s => {
+    const i = +s.dataset.i;
+    if (i < stack.length) {
+      const v = stack[i];
+      s.className = 'slot filled';
+      s.innerHTML = ITEMS[v].em + '<span class="name">' + ITEMS[v].nm + '</span>';
+      s.onclick = () => { stack = stack.slice(0, i); render(); };
+      s.title = 'снять (вместе со всем, что выше)';
+    } else {
+      s.className = 'slot'; s.innerHTML = ''; s.onclick = null; s.title = '';
+    }
+  });
+  ITEMS.forEach((_, v) =>
+    document.getElementById('item' + v).classList.toggle('gone', stack.includes(v)));
+  document.querySelectorAll('.rule').forEach(r => {
+    r.classList.remove('bad', 'ok');
+    r.querySelector('.mark').textContent = '';
+  });
+  msg.textContent = '';
+  document.getElementById('aurora').classList.remove('bright');
+}
+
+document.getElementById('reset').onclick = () => { stack = []; render(); };
+
+document.getElementById('check').onclick = () => {
+  const bad = brokenRules(stack);
+  if (bad === null) {
+    stackBox.classList.remove('shake'); void stackBox.offsetWidth;
+    stackBox.classList.add('shake');
+    msg.textContent = 'В санях должны лежать все семь подарков!';
+    return;
+  }
+  RULES.forEach((_, ri) => {
+    const el = document.getElementById('rule' + ri);
+    const isBad = bad.includes(ri);
+    el.classList.add(isBad ? 'bad' : 'ok');
+    el.querySelector('.mark').textContent = isBad ? '✗' : '✓';
+  });
+  if (bad.length) {
+    stackBox.classList.remove('shake'); void stackBox.offsetWidth;
+    stackBox.classList.add('shake');
+    msg.textContent = 'Клаус качает головой: проверьте записки с крестиком.';
+  } else {
+    msg.textContent = 'Сани готовы. В путь!';
+    document.getElementById('aurora').classList.add('bright');
+    for (let i = 0; i < 36; i++) {
+      const st = document.createElement('div');
+      st.className = 'star';
+      st.textContent = ['❄','✦','❄','✧'][i % 4];
+      st.style.left = Math.random() * 100 + 'vw';
+      st.style.animationDuration = (2.6 + Math.random() * 3) + 's';
+      st.style.animationDelay = (Math.random() * 1.2) + 's';
+      document.body.appendChild(st);
+      setTimeout(() => st.remove(), 7000);
+    }
+  }
+};
+
+render();
+</script>
+</body>
+</html>
