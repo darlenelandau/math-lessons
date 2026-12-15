@@ -27,7 +27,8 @@ body{
 @keyframes wave{from{transform:skewX(-14deg) translateY(0)}to{transform:skewX(-8deg) translateY(6%)}}
 .wrap{position:relative;max-width:1180px;margin:0 auto;padding:22px 16px 40px}
 h1{font-size:1.9em;letter-spacing:.5px;text-align:center;margin-bottom:4px}
-.sub{text-align:center;color:#b8c7e8;font-style:italic;margin-bottom:20px;font-size:1.05em}
+.sub{text-align:center;color:#b8c7e8;font-style:italic;margin-bottom:4px;font-size:1.05em}
+.how{text-align:center;color:#8fa3cd;font-size:.92em;margin-bottom:18px}
 .cols{display:flex;gap:20px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
 
 /* правила */
@@ -52,24 +53,34 @@ h1{font-size:1.9em;letter-spacing:.5px;text-align:center;margin-bottom:4px}
 .stack{display:flex;flex-direction:column-reverse;gap:7px;padding:10px 14px 4px}
 .slot{width:220px;height:52px;border:2px dashed rgba(232,238,252,.35);border-radius:12px;
   display:flex;align-items:center;justify-content:center;font-size:1.9em;
-  background:rgba(255,255,255,.04);transition:background .2s;position:relative}
-.slot.filled{border-style:solid;border-color:var(--gold);background:rgba(232,184,75,.14);cursor:pointer}
-.slot.filled:hover{background:rgba(232,184,75,.28)}
-.slot .name{font-size:.45em;font-family:Georgia,serif;color:#dbe4f7;margin-left:8px}
+  background:rgba(255,255,255,.04);transition:background .15s,border-color .15s;position:relative;
+  touch-action:none}
+.slot.filled{border-style:solid;border-color:var(--gold);background:rgba(232,184,75,.14);cursor:grab}
+.slot.filled:active{cursor:grabbing}
+.slot.hover{border-color:#fff;background:rgba(255,255,255,.18)}
+.slot.dragging{opacity:.35}
+.slot .name{font-size:.45em;font-family:Georgia,serif;color:#dbe4f7;margin-left:8px;pointer-events:none}
 .sled-svg{margin-top:-6px}
 .stack.shake{animation:shake .4s}
 
 /* шкаф */
 .shelf{background:linear-gradient(180deg,#5a2f3f,#45202f);border-radius:14px;padding:16px;
-  box-shadow:0 10px 30px rgba(0,0,0,.45);width:230px}
+  box-shadow:0 10px 30px rgba(0,0,0,.45);width:230px;min-height:420px}
+.shelf.hover{outline:3px solid rgba(240,217,192,.7)}
 .shelf h2{font-size:1em;text-align:center;color:#f0d9c0;margin-bottom:10px;font-weight:normal;font-style:italic}
 .items{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.item{background:var(--paper);border-radius:10px;padding:8px 4px 5px;text-align:center;cursor:pointer;
-  transition:transform .12s;box-shadow:0 3px 8px rgba(0,0,0,.35);user-select:none}
+.item{background:var(--paper);border-radius:10px;padding:8px 4px 5px;text-align:center;cursor:grab;
+  transition:transform .12s;box-shadow:0 3px 8px rgba(0,0,0,.35);user-select:none;
+  -webkit-user-select:none;touch-action:none}
 .item:hover{transform:translateY(-3px) scale(1.04)}
+.item:active{cursor:grabbing}
 .item.gone{visibility:hidden}
-.item .em{font-size:2.1em;line-height:1.1}
-.item .nm{font-size:.78em;color:#6b5d41;font-family:Georgia,serif}
+.item .em{font-size:2.1em;line-height:1.1;pointer-events:none}
+.item .nm{font-size:.78em;color:#6b5d41;font-family:Georgia,serif;pointer-events:none}
+
+/* призрак перетаскивания */
+.ghost{position:fixed;z-index:99;pointer-events:none;font-size:2.4em;
+  transform:translate(-50%,-55%);filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 
 /* кнопки */
 .btns{display:flex;gap:14px;justify-content:center;margin-top:18px}
@@ -91,6 +102,7 @@ button{font-family:Georgia,serif;font-size:1.05em;padding:10px 26px;border-radiu
 <div class="wrap">
   <h1>Погрузка саней</h1>
   <p class="sub">У Клауса строгий порядок: семь подарков лягут в сани стопкой, и пять его записок говорят, что должно лежать выше, а что ниже.</p>
+  <p class="how">Перетаскивай подарки со стеллажа в сани. В санях их можно менять местами, а лишний &mdash; утащить обратно на стеллаж.</p>
 
   <div class="cols">
     <div class="note">
@@ -114,7 +126,7 @@ button{font-family:Georgia,serif;font-size:1.05em;padding:10px 26px;border-radiu
       <div id="msg"></div>
     </div>
 
-    <div class="shelf">
+    <div class="shelf" id="shelf">
       <h2>мастерская</h2>
       <div class="items" id="items"></div>
     </div>
@@ -141,11 +153,11 @@ const RULES = [
   [5, 3, 4, 1],
   [2, 3, 1, 0],
 ];
-// stack[0] = дно саней ... stack[last] = верх
-function brokenRules(stack){
-  if (stack.length !== ITEMS.length) return null;
+// slots[0] = дно саней ... slots[6] = верх; значения: индекс ITEMS или null
+function brokenRules(slots){
+  if (slots.some(v => v === null)) return null;
   const height = {};           // чем больше, тем выше
-  stack.forEach((v, i) => height[v] = i);
+  slots.forEach((v, i) => height[v] = i);
   const bad = [];
   RULES.forEach((rule, ri) => {
     let ok = true;
@@ -158,7 +170,7 @@ function brokenRules(stack){
 // LOGIC-END
 
 const N = ITEMS.length;
-let stack = [];
+let slots = Array(N).fill(null);
 
 const rulesBox = document.getElementById('rules');
 RULES.forEach((rule, ri) => {
@@ -173,36 +185,27 @@ RULES.forEach((rule, ri) => {
 });
 
 const stackBox = document.getElementById('stack');
+const slotEls = [];
 for (let i = 0; i < N; i++) {
   const s = document.createElement('div');
   s.className = 'slot'; s.dataset.i = i;
   stackBox.appendChild(s);
+  slotEls.push(s);
 }
 const itemsBox = document.getElementById('items');
+const shelfBox = document.getElementById('shelf');
 ITEMS.forEach((it, v) => {
   const d = document.createElement('div');
   d.className = 'item'; d.id = 'item' + v;
   d.innerHTML = '<div class="em">' + it.em + '</div><div class="nm">' + it.nm + '</div>';
-  d.onclick = () => { if (!stack.includes(v) && stack.length < N) { stack.push(v); render(); } };
+  d.addEventListener('pointerdown', e => {
+    if (!slots.includes(v)) startDrag(e, v, 'shelf');
+  });
   itemsBox.appendChild(d);
 });
 
 const msg = document.getElementById('msg');
-function render(){
-  document.querySelectorAll('.slot').forEach(s => {
-    const i = +s.dataset.i;
-    if (i < stack.length) {
-      const v = stack[i];
-      s.className = 'slot filled';
-      s.innerHTML = ITEMS[v].em + '<span class="name">' + ITEMS[v].nm + '</span>';
-      s.onclick = () => { stack = stack.slice(0, i); render(); };
-      s.title = 'снять (вместе со всем, что выше)';
-    } else {
-      s.className = 'slot'; s.innerHTML = ''; s.onclick = null; s.title = '';
-    }
-  });
-  ITEMS.forEach((_, v) =>
-    document.getElementById('item' + v).classList.toggle('gone', stack.includes(v)));
+function clearMarks(){
   document.querySelectorAll('.rule').forEach(r => {
     r.classList.remove('bad', 'ok');
     r.querySelector('.mark').textContent = '';
@@ -210,11 +213,115 @@ function render(){
   msg.textContent = '';
   document.getElementById('aurora').classList.remove('bright');
 }
+function render(){
+  slotEls.forEach((s, i) => {
+    const v = slots[i];
+    if (v !== null) {
+      s.className = 'slot filled';
+      s.innerHTML = ITEMS[v].em + '<span class="name">' + ITEMS[v].nm + '</span>';
+    } else {
+      s.className = 'slot'; s.innerHTML = '';
+    }
+  });
+  ITEMS.forEach((_, v) =>
+    document.getElementById('item' + v).classList.toggle('gone', slots.includes(v)));
+  clearMarks();
+}
 
-document.getElementById('reset').onclick = () => { stack = []; render(); };
+/* --- перетаскивание --- */
+let drag = null; // {v, from: 'shelf' | slotIndex, ghost, x0, y0, moved}
+
+slotEls.forEach((s, i) => {
+  s.addEventListener('pointerdown', e => {
+    if (slots[i] !== null) startDrag(e, slots[i], i);
+  });
+});
+
+function startDrag(e, v, from){
+  e.preventDefault();
+  const g = document.createElement('div');
+  g.className = 'ghost';
+  g.textContent = ITEMS[v].em;
+  g.style.left = e.clientX + 'px';
+  g.style.top = e.clientY + 'px';
+  g.style.display = 'none';            // появится после первого сдвига
+  document.body.appendChild(g);
+  drag = {v, from, ghost: g, x0: e.clientX, y0: e.clientY, moved: false};
+  if (from !== 'shelf') slotEls[from].classList.add('dragging');
+}
+
+function dropTarget(x, y){
+  const el = document.elementFromPoint(x, y);
+  if (!el) return null;
+  const slot = el.closest && el.closest('.slot');
+  if (slot) return {slot: +slot.dataset.i};
+  if (el.closest && el.closest('#shelf')) return {shelf: true};
+  return null;
+}
+
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) {
+    drag.moved = true;
+    drag.ghost.style.display = '';
+    if (drag.from === 'shelf') document.getElementById('item' + drag.v).style.opacity = .35;
+  }
+  if (!drag.moved) return;
+  drag.ghost.style.left = e.clientX + 'px';
+  drag.ghost.style.top = e.clientY + 'px';
+  slotEls.forEach(s => s.classList.remove('hover'));
+  shelfBox.classList.remove('hover');
+  const t = dropTarget(e.clientX, e.clientY);
+  if (t && t.slot !== undefined && t.slot !== drag.from) slotEls[t.slot].classList.add('hover');
+  if (t && t.shelf && drag.from !== 'shelf') shelfBox.classList.add('hover');
+});
+
+document.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const {v, from, ghost, moved} = drag;
+  ghost.remove();
+  slotEls.forEach(s => s.classList.remove('hover', 'dragging'));
+  shelfBox.classList.remove('hover');
+  if (from === 'shelf') document.getElementById('item' + v).style.opacity = '';
+  const t = moved ? dropTarget(e.clientX, e.clientY) : null;
+  drag = null;
+
+  if (!moved) {
+    // короткий клик по стеллажу: положить в нижний свободный слот
+    if (from === 'shelf') {
+      const i = slots.indexOf(null);
+      if (i !== -1) { slots[i] = v; render(); }
+    }
+    return;
+  }
+  if (!t) { render(); return; }
+  if (t.slot !== undefined) {
+    const i = t.slot;
+    if (from === 'shelf') {
+      slots[i] = v;                      // был занят — прежний вернётся на стеллаж
+    } else if (i !== from) {
+      [slots[i], slots[from]] = [slots[from], slots[i]];   // обмен местами
+    }
+  } else if (t.shelf && from !== 'shelf') {
+    slots[from] = null;
+  }
+  render();
+});
+document.addEventListener('pointercancel', () => {
+  if (!drag) return;
+  drag.ghost.remove();
+  if (drag.from === 'shelf') document.getElementById('item' + drag.v).style.opacity = '';
+  slotEls.forEach(s => s.classList.remove('hover', 'dragging'));
+  shelfBox.classList.remove('hover');
+  drag = null;
+  render();
+});
+
+/* --- кнопки --- */
+document.getElementById('reset').onclick = () => { slots = Array(N).fill(null); render(); };
 
 document.getElementById('check').onclick = () => {
-  const bad = brokenRules(stack);
+  const bad = brokenRules(slots);
   if (bad === null) {
     stackBox.classList.remove('shake'); void stackBox.offsetWidth;
     stackBox.classList.add('shake');
