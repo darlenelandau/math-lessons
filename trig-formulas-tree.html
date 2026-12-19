@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Шпаргалка: дерево тригонометрических формул</title>
+<script>
+window.MathJax = {
+  tex: {
+    macros: {
+      sn: '\\mathop{\\color{#c8381d}{\\mathrm{sin}}}\\nolimits',
+      cs: '\\mathop{\\color{#1964a8}{\\mathrm{cos}}}\\nolimits',
+      tg: '\\mathop{\\color{#1d8045}{\\mathrm{tg}}}\\nolimits',
+      ctg: '\\mathop{\\color{#6c3fc4}{\\mathrm{ctg}}}\\nolimits'
+    }
+  },
+  chtml: { scale: 0.81 },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => { drawArrows(); }) }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+  *{box-sizing:border-box}
+  @page{size:A4;margin:6mm 9mm}
+  body{font-family:'Times New Roman',serif;font-size:11pt;line-height:1.28;color:#1a1a1a;background:white;margin:0 auto;padding:0;max-width:192mm}
+  h1{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:14pt;color:white;background:#047857;padding:6px 14px;border-radius:7px;margin:0 0 4mm;font-weight:600}
+  h1{display:flex;align-items:baseline} h1 .legend{margin-left:auto;font-size:10.5pt}
+  h1 small{font-size:10pt;font-weight:400;opacity:.9;margin-left:8px}
+  .lead{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:9.5pt;color:#3f4d49;margin:0 0 3mm;display:flex;justify-content:space-between;gap:4mm;align-items:center}
+  .lead b{color:#047857}
+  .legend span{font-weight:700;margin-left:2.5mm}
+  .tree{position:relative}
+  .tree svg.arrows{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+  .card{position:relative;z-index:1;background:white;border:1.2px solid #a7d8c5;border-radius:8px;padding:1.6mm 3mm 2mm;break-inside:avoid}
+  .card h2{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:10.5pt;font-weight:700;color:#047857;margin:0 0 1mm}
+  .chip{display:inline-block;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:8.3pt;font-weight:600;color:#9a3412;background:#fdeee3;border:1px solid #f3c9ab;border-radius:10px;padding:.3mm 2.2mm;margin:0 0 1.2mm;line-height:1.35}
+  .chip mjx-container{color:#9a3412}
+  .f{margin:.5mm 0;white-space:nowrap}
+  .note{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:8.3pt;color:#3f4d49;line-height:1.3;margin-top:1.2mm;padding-top:1.1mm;border-top:1px dashed #b9dccd}
+  .note b{color:#047857}
+  .gray{color:#6b7a76;font-size:.92em}
+  /* корень */
+  .root{width:118mm;margin:0 auto;display:flex;gap:3mm;align-items:center;border:1.8px solid #047857;background:#f2fbf7}
+  .root .txt{flex:1}
+  .root svg{flex:none}
+  /* ствол */
+  .trunk{margin-top:6mm;border:1.8px solid #047857;background:#f8fcfa}
+  .trunk .row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr);gap:2.5mm}
+  .trunk .cell{background:white;border:1px solid #cfe9de;border-radius:6px;padding:1.2mm 2mm 1.5mm}
+  /* ветви */
+  .branches{display:grid;grid-template-columns:minmax(0,.97fr) minmax(0,1.22fr) minmax(0,.97fr);column-gap:3mm;margin-top:7mm;align-items:start}
+  .col{display:flex;flex-direction:column;gap:5mm}
+  .col3 .card{margin-right:5mm}
+  .foot{margin-top:3mm;border:1.2px solid #047857;border-radius:8px;padding:2mm 4mm;background:#f2fbf7;font-size:10.5pt;line-height:1.3;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif}
+  .foot b{color:#047857}
+  .foot ol{margin:.5mm 0 0;padding-left:5mm} .foot li{margin:.3mm 0}
+  @media print{h1,.root,.trunk,.foot,.chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+  @media screen{body{padding:8mm 0}}
+</style>
+</head>
+<body>
+<h1>Тригонометрия: дерево формул<small>всё растёт из одной формулы</small><span class="legend"><span style="color:#ffb4a3">sin</span><span style="color:#a9d2ff">cos</span><span style="color:#b6f0c4">tg</span><span style="color:#d6c5ff">ctg</span></span></h1>
+
+<div class="tree" id="tree">
+<svg class="arrows" id="arrows"></svg>
+
+<!-- КОРЕНЬ -->
+<div class="card root" id="root">
+  <svg width="54" height="54" viewBox="-31 -31 62 62">
+    <line x1="-29" y1="0" x2="29" y2="0" stroke="#9fb3ad" stroke-width=".8"/>
+    <line x1="0" y1="-29" x2="0" y2="29" stroke="#9fb3ad" stroke-width=".8"/>
+    <circle r="25" fill="none" stroke="#047857" stroke-width="1.2"/>
+    <line x1="0" y1="0" x2="8.6" y2="-23.5" stroke="#c8381d" stroke-width="1.6"/>
+    <line x1="0" y1="0" x2="21.7" y2="-12.5" stroke="#1964a8" stroke-width="1.6"/>
+    <path d="M10.4,-6 A12,12 0 0 0 4.1,-11.3" fill="none" stroke="#9a3412" stroke-width="1.3"/>
+    <circle cx="8.6" cy="-23.5" r="1.8" fill="#c8381d"/>
+    <circle cx="21.7" cy="-12.5" r="1.8" fill="#1964a8"/>
+  </svg>
+  <div class="txt">
+    <h2>Корень</h2>
+    <div class="f">\(\cs(\alpha+\beta)=\cs\alpha\,\cs\beta-\sn\alpha\,\sn\beta\)</div>
+    <div class="note" style="margin-top:.6mm"><b>Проверка знака:</b> при \(\beta=\alpha\) выходит знакомое \(\cs2\alpha=\cs^2\alpha-\sn^2\alpha\). Доказывают с нуля через единичную окружность и скалярное произведение.</div>
+  </div>
+</div>
+
+<!-- СТВОЛ -->
+<div class="card trunk" id="trunk">
+  <h2>Ствол: формулы сложения</h2>
+  <div class="row">
+    <div class="cell">
+      <span class="chip">\(\beta\to-\beta\)</span>
+      <div class="f">\(\cs(\alpha-\beta)=\cs\alpha\,\cs\beta+\sn\alpha\,\sn\beta\)</div>
+      <div class="gray" style="font-family:Arial;font-size:8pt">cos чётный, sin нечётный</div>
+    </div>
+    <div class="cell">
+      <span class="chip">\(\sn x=\cs\!\left(\tfrac{\pi}{2}-x\right)\)</span>
+      <div class="f">\(\sn(\alpha\pm\beta)=\sn\alpha\,\cs\beta\pm\cs\alpha\,\sn\beta\)</div>
+    </div>
+    <div class="cell">
+      <span class="chip">\(\tfrac{\sin}{\cos}\), делим на \(\cs\alpha\cs\beta\)</span>
+      <div class="f">\(\tg(\alpha\pm\beta)=\dfrac{\tg\alpha\pm\tg\beta}{1\mp\tg\alpha\,\tg\beta}\)</div>
+    </div>
+  </div>
+  <div class="note"><b>Закономерность.</b> <span style="color:#1964a8;font-weight:600">cos</span> ставит рядом <b>одинаковые</b> функции и <b>меняет</b> знак: в аргументе минус, в формуле плюс. <span style="color:#c8381d;font-weight:600">sin</span> ставит <b>разные</b> функции (sin·cos, cos·sin) и <b>сохраняет</b> знак. Всё ниже получено из ствола одним из трёх ходов: <b>подставить</b> угол, <b>сложить</b> две формулы, <b>прочитать справа налево</b>.</div>
+</div>
+
+<!-- ВЕТВИ -->
+<div class="branches">
+  <!-- ветвь 1: подставляем β = α -->
+  <div class="col col1">
+    <div class="card" id="dbl">
+      <span class="chip">подставить \(\beta=\alpha\)</span>
+      <h2>Двойной угол</h2>
+      <div class="f">\(\sn2\alpha=2\sn\alpha\,\cs\alpha\)</div>
+      <div class="f">\(\begin{aligned}\cs2\alpha&=\cs^2\alpha-\sn^2\alpha\\&=2\cs^2\alpha-1\\&=1-2\sn^2\alpha\end{aligned}\)</div>
+      <div class="f">\(\tg2\alpha=\dfrac{2\tg\alpha}{1-\tg^2\alpha}\)</div>
+      <div class="note">Три вида \(\cs2\alpha\): убираем \(\sn^2\) или \(\cs^2\) через \(\sn^2\alpha+\cs^2\alpha=1\).</div>
+    </div>
+    <div class="card" id="low">
+      <span class="chip">выразить квадрат из cos 2α</span>
+      <h2>Понижение степени</h2>
+      <div class="f">\(\cs^2\alpha=\dfrac{1+\cs2\alpha}{2}\)</div>
+      <div class="f">\(\sn^2\alpha=\dfrac{1-\cs2\alpha}{2}\)</div>
+      <div class="note"><b>Степень вниз, угол вдвое вверх.</b> У cos плюс, у sin минус.</div>
+    </div>
+    <div class="card" id="half">
+      <span class="chip">заменить \(\alpha\to\tfrac{\alpha}{2}\)</span>
+      <h2>Половинный угол</h2>
+      <div class="f">\(1+\cs\alpha=2\cs^2\tfrac{\alpha}{2}\)</div>
+      <div class="f">\(1-\cs\alpha=2\sn^2\tfrac{\alpha}{2}\)</div>
+      <div class="f">\(\tg\dfrac{\alpha}{2}=\dfrac{\sn\alpha}{1+\cs\alpha}=\dfrac{1-\cs\alpha}{\sn\alpha}\)</div>
+      <div class="note">Извлекаем корень: знак берём по четверти угла \(\tfrac{\alpha}{2}\).</div>
+    </div>
+  </div>
+
+  <!-- ветвь 2: складываем формулы -->
+  <div class="col col2">
+    <div class="card" id="prod">
+      <span class="chip">сложить две формулы ствола</span>
+      <h2>Произведение → сумма</h2>
+      <div class="f gray">\(\cs(\alpha-\beta)+\cs(\alpha+\beta)=2\cs\alpha\,\cs\beta\)</div>
+      <div class="f">\(\cs\alpha\,\cs\beta=\tfrac12\big(\cs(\alpha-\beta)+\cs(\alpha+\beta)\big)\)</div>
+      <div class="f">\(\sn\alpha\,\sn\beta=\tfrac12\big(\cs(\alpha-\beta)-\cs(\alpha+\beta)\big)\)</div>
+      <div class="f">\(\sn\alpha\,\cs\beta=\tfrac12\big(\sn(\alpha+\beta)+\sn(\alpha-\beta)\big)\)</div>
+      <div class="note"><b>Всегда ½.</b> Одинаковые функции (cos·cos, sin·sin) дают косинусы, разные (sin·cos) дают синусы.</div>
+    </div>
+    <div class="card" id="sum">
+      <span class="chip">наоборот: \(\alpha+\beta=x,\ \alpha-\beta=y\)</span>
+      <h2>Сумма → произведение</h2>
+      <div class="f">\(\sn x+\sn y=2\sn\tfrac{x+y}{2}\,\cs\tfrac{x-y}{2}\)</div>
+      <div class="f">\(\sn x-\sn y=2\sn\tfrac{x-y}{2}\,\cs\tfrac{x+y}{2}\)</div>
+      <div class="f">\(\cs x+\cs y=2\cs\tfrac{x+y}{2}\,\cs\tfrac{x-y}{2}\)</div>
+      <div class="f">\(\cs x-\cs y=-2\sn\tfrac{x+y}{2}\,\sn\tfrac{x-y}{2}\)</div>
+      <div class="f">\(\tg x\pm\tg y=\dfrac{\sn(x\pm y)}{\cs x\,\cs y}\)</div>
+      <div class="note"><b>Всегда 2, полусумма и полуразность</b> (это \(\alpha\) и \(\beta\)). Минус впереди только у cos − cos. Нужны, чтобы получить произведение \(=0\).</div>
+    </div>
+    <div class="card" id="univ">
+      <span class="chip">разделить на \(1=\sn^2\tfrac{\alpha}{2}+\cs^2\tfrac{\alpha}{2}\)</span>
+      <h2>Универсальная подстановка</h2>
+      <div class="f">\(t=\tg\tfrac{\alpha}{2}\):&nbsp; \(\sn\alpha=\dfrac{2t}{1+t^2},\ \ \cs\alpha=\dfrac{1-t^2}{1+t^2}\)</div>
+      <div class="note">Всё через одну переменную \(t\). Теряются \(\alpha=\pi+2\pi n\): проверять отдельно.</div>
+    </div>
+  </div>
+
+  <!-- ветвь 3: подставляем углы / читаем наоборот -->
+  <div class="col col3">
+    <div class="card" id="red">
+      <span class="chip">подставить \(\beta=\tfrac{\pi}{2},\ \pi,\ \tfrac{3\pi}{2},\ 2\pi\)</span>
+      <h2>Формулы приведения</h2>
+      <div class="f">\(\begin{aligned}&\cs\!\left(\tfrac{\pi}{2}+\alpha\right)=\\&=0\cdot\cs\alpha-1\cdot\sn\alpha=-\sn\alpha\end{aligned}\)</div>
+      <div class="note"><b>Функция:</b> при \(\pi,\ 2\pi\) та же, при \(\tfrac{\pi}{2},\ \tfrac{3\pi}{2}\) меняется на «ко-» (sin↔cos, tg↔ctg).<br><b>Знак:</b> как у исходной функции, если \(\alpha\) острый.</div>
+      <div class="f" style="margin-top:1.2mm">\(\sn(\pi-\alpha)=\sn\alpha\)</div>
+      <div class="f">\(\cs(\pi+\alpha)=-\cs\alpha\)</div>
+      <div class="f">\(\tg\!\left(\tfrac{3\pi}{2}-\alpha\right)=\ctg\alpha\)</div>
+    </div>
+    <div class="card" id="aux">
+      <span class="chip">\(\sn(x+\varphi)\) справа налево</span>
+      <h2>Вспомогательный угол</h2>
+      <div class="f">\(a\sn x+b\cs x=R\,\sn(x+\varphi)\)</div>
+      <div class="f">\(R=\sqrt{a^2+b^2}\)</div>
+      <div class="f">\(\cs\varphi=\dfrac{a}{R},\quad \sn\varphi=\dfrac{b}{R}\)</div>
+      <div class="f gray">\(\sn x+\sqrt3\cs x=2\sn\!\left(x+\tfrac{\pi}{3}\right)\)</div>
+      <div class="note">Делим на \(R\), чтобы коэффициенты стали \(\cs\varphi\) и \(\sn\varphi\). Отсюда оценка: \(|a\sn x+b\cs x|\le R\).</div>
+    </div>
+    <div class="card" id="tri">
+      <span class="chip">\(3\alpha=2\alpha+\alpha\)</span>
+      <h2>Тройной угол</h2>
+      <div class="f">\(\sn3\alpha=3\sn\alpha-4\sn^3\alpha\)</div>
+      <div class="f">\(\cs3\alpha=4\cs^3\alpha-3\cs\alpha\)</div>
+      <div class="note">Смысл тот же: ствол, потом двойной угол, лишний квадрат через \(\sn^2\alpha+\cs^2\alpha=1\). Остаётся <b>одна функция</b>, как слева.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<script>
+function drawArrows(){
+  const tree=document.getElementById('tree'), svg=document.getElementById('arrows');
+  const T=tree.getBoundingClientRect();
+  const r=id=>{const b=document.getElementById(id).getBoundingClientRect();return{l:b.left-T.left,r:b.right-T.left,t:b.top-T.top,b:b.bottom-T.top,cx:(b.left+b.right)/2-T.left}};
+  const col='#047857';
+  let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker></defs>`;
+  const line=d=>{s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" marker-end="url(#ah)"/>`;};
+  const down=(a,b)=>{const A=r(a),B=r(b);const x=B.cx;line(`M${x},${A.b} L${x},${B.t-1}`);};
+  // корень -> ствол
+  down('root','trunk');
+  // ствол -> головы ветвей
+  down('trunk','dbl'); down('trunk','prod'); down('trunk','red');
+  // внутри ветвей
+  down('dbl','low'); down('low','half'); down('prod','sum');
+  // ствол -> вспомогательный угол: по правому краю
+  const A=r('trunk'),B=r('aux'),R=r('red');const gx=R.r+9;const y=B.t+14;
+  line(`M${gx},${A.b} L${gx},${y-6} Q${gx},${y} ${gx-6},${y} L${B.r+1},${y}`);
+  // половинный угол -> универсальная подстановка: вбок
+  {const H=r('half'),U=r('univ');const y=Math.max(H.t,U.t)+Math.min(H.b-Math.max(H.t,U.t),U.b-U.t)/2;line(`M${H.r},${y} L${U.l-1},${y}`);}
+  // ствол -> тройной угол: тоже по правому краю
+  {const C=r('tri');const y2=C.t+14;line(`M${gx},${A.b} L${gx},${y2-6} Q${gx},${y2} ${gx-6},${y2} L${C.r+1},${y2}`);}
+  svg.innerHTML=s;
+}
+window.addEventListener('resize',()=>{if(window.MathJax&&MathJax.startup&&MathJax.startup.document)drawArrows();});
+window.matchMedia('print').addEventListener('change',()=>setTimeout(drawArrows,0));
+window.addEventListener('beforeprint',drawArrows);
+</script>
+</body>
+</html>
